@@ -1,0 +1,23 @@
+# Plaintext local database and unencrypted artifacts (NEVER commit)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+local_dashboard.html
+docs/data.plain.json
+
+# Secrets & environment
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

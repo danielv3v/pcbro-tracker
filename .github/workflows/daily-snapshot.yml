@@ -1,0 +1,69 @@
+name: Daily PCbro Listing Snapshot
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC (08:00 EET / 09:00 EEST Romania time)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      rebuild_only:
+        description: "Rebuild dashboard without scraping (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-pcbro-snapshot
+  cancel-in-progress: false
+
+jobs:
+  collect-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify DASHBOARD_KEY secret
+        env:
+          DASHBOARD_KEY: ${{ secrets.DASHBOARD_KEY }}
+        run: |
+          if [ -z "$DASHBOARD_KEY" ]; then
+            echo "::error::Missing repository secret DASHBOARD_KEY. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect daily listings and build encrypted dashboard
+        env:
+          DASHBOARD_KEY: ${{ secrets.DASHBOARD_KEY }}
+          REBUILD_ONLY: ${{ github.event.inputs.rebuild_only }}
+        run: |
+          if [ "$REBUILD_ONLY" = "true" ]; then
+            python scripts/run_daily.py --rebuild-only
+          else
+            python scripts/run_daily.py
+          fi
+
+      - name: Commit encrypted database and dashboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pcbro.db.enc docs/data.enc.json docs/index.html docs/.nojekyll
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          TODAY=$(TZ="Europe/Bucharest" date +%Y-%m-%d)
+          git commit -m "chore(snapshot): daily pcbro.ro update ($TODAY)"
+          git pull --rebase origin main
+          git push origin main

@@ -477,6 +477,22 @@
       font-weight: 600;
     }
 
+    .nav-badge {
+      margin-left: auto;
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .nav-btn.is-active .nav-badge {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
     /* Sidebar Category Filter Rail */
     .cat-panel {
       flex: 1 1 auto;
@@ -890,6 +906,143 @@
       gap: var(--space-6);
     }
 
+    /* ---------------- All 22 Category Trends Grid ---------------- */
+    .panel-controls-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out);
+    }
+
+    .toggle-chip.is-active {
+      background-color: var(--secondary);
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .grid-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .trends-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .trend-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+      transition: border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .trend-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .trend-card-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .trend-card-name {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trend-card-stats {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .trend-card-count-group {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+
+    .trend-card-count {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .trend-card-1d {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .trend-card-canvas {
+      position: relative;
+      height: 118px;
+      width: 100%;
+    }
+
+    .trend-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .trend-card-foot-meta {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* ---------------- Data Tables ---------------- */
     .table-controls {
       display: flex;
@@ -1083,6 +1236,15 @@
         background-color: var(--surface-hover);
       }
 
+      .toggle-chip:hover {
+        border-color: var(--primary);
+        color: var(--text);
+      }
+
+      .trend-card:hover {
+        border-color: var(--border-strong);
+      }
+
       tbody tr.is-clickable:hover {
         background-color: var(--surface);
       }
@@ -1247,6 +1409,13 @@
             </button>
           </li>
           <li>
+            <button type="button" class="nav-btn" data-view="all-trends">
+              <span class="icon">{{ICON_chart-bar}}</span>
+              <span>All 22 Trends</span>
+              <span class="nav-badge mono" id="nav-cat-total">22</span>
+            </button>
+          </li>
+          <li>
             <button type="button" class="nav-btn" data-view="categories">
               <span class="icon">{{ICON_data-table}}</span>
               <span>Category Statistics</span>
@@ -1392,13 +1561,22 @@
               <div class="panel-head">
                 <div>
                   <h2 class="panel-title" id="main-chart-title">Daily listing count trend</h2>
-                  <p class="panel-caption" id="main-chart-caption">Total active listings and selected pcbro.ro categories over time.</p>
+                  <p class="panel-caption" id="main-chart-caption">Selected pcbro.ro categories (left axis) and total active listings (right axis).</p>
                 </div>
-                <div class="segmented" role="group" aria-label="Chart mode">
-                  <button type="button" class="seg-btn is-active" data-mode="lines">Lines</button>
-                  <button type="button" class="seg-btn" data-mode="stacked">Stacked</button>
-                  <button type="button" class="seg-btn" data-mode="churn">Churn +/-</button>
-                  <button type="button" class="seg-btn" data-mode="price">Median RON</button>
+                <div class="panel-controls-row">
+                  <button type="button" id="toggle-total-btn" class="toggle-chip is-active" aria-pressed="true" title="Toggle dashed site-wide total line on right axis">
+                    <span>Total line</span>
+                  </button>
+                  <button type="button" id="open-all-trends-btn" class="icon-btn" title="Open dedicated daily trend chart for all 22 categories">
+                    <span class="icon">{{ICON_chart-bar}}</span>
+                    <span>All 22 grid</span>
+                  </button>
+                  <div class="segmented" role="group" aria-label="Chart mode">
+                    <button type="button" class="seg-btn is-active" data-mode="lines">Lines</button>
+                    <button type="button" class="seg-btn" data-mode="stacked">Stacked</button>
+                    <button type="button" class="seg-btn" data-mode="churn">Churn +/-</button>
+                    <button type="button" class="seg-btn" data-mode="price">Median RON</button>
+                  </div>
                 </div>
               </div>
               <div class="chart-stage">
@@ -1425,7 +1603,46 @@
           </div>
         </section>
 
-        <!-- View 2: Category Statistics Table -->
+        <!-- View 2: All 22 Category Daily Trends (Small Multiples) -->
+        <section id="view-all-trends" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title" id="all-trends-title">All 22 category daily trends</h2>
+                <p class="panel-caption" id="all-trends-caption">Individual daily listing count curve for every pcbro.ro category.</p>
+              </div>
+              <div class="panel-controls-row">
+                <div class="segmented" role="group" aria-label="Sort category trends">
+                  <button type="button" class="seg-btn is-active" data-gridsort="count">Count</button>
+                  <button type="button" class="seg-btn" data-gridsort="delta">Growth +</button>
+                  <button type="button" class="seg-btn" data-gridsort="pct">Growth %</button>
+                  <button type="button" class="seg-btn" data-gridsort="name">A-Z</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Y-axis scale">
+                  <button type="button" class="seg-btn is-active" data-gridscale="auto">Auto Y</button>
+                  <button type="button" class="seg-btn" data-gridscale="shared">Shared Y</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-toolbar">
+              <div class="group-chips" id="grid-group-chips" role="group" aria-label="Filter grid by category group"></div>
+              <div class="search-box" style="width:220px;">
+                <span class="icon">{{ICON_search}}</span>
+                <label for="grid-search" class="sr-only">Filter category trend cards</label>
+                <input id="grid-search" class="search-input" type="search" placeholder="Search 22 categories..." />
+              </div>
+            </div>
+
+            <div id="all-trends-grid" class="trends-grid"></div>
+            <div id="all-trends-empty" class="empty-state hidden">
+              <h3>No matching categories</h3>
+              <p>Clear the group or search filter to display all 22 category trends.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3: Category Statistics Table -->
         <section id="view-categories" class="view-section hidden">
           <div class="panel">
             <div class="panel-head">
@@ -1562,10 +1779,15 @@
         view: "overview",
         range: "all",
         chartMode: "lines",
+        showTotalLine: true,
         barMetric: "count",
         moverTab: "added",
         activeGroup: "All",
         catSearch: "",
+        gridGroup: "All",
+        gridSearch: "",
+        gridSort: "count",
+        gridScale: "auto",
         tableSearch: "",
         sortKey: "count",
         sortDir: "desc",
@@ -1575,7 +1797,8 @@
           trend: null,
           bar: null,
           county: null,
-          condition: null
+          condition: null,
+          smallMultiples: []
         }
       };
 
@@ -1746,12 +1969,20 @@
         }
       }
 
+      function destroySmallMultiples() {
+        (state.charts.smallMultiples || []).forEach((ch) => {
+          if (ch) ch.destroy();
+        });
+        state.charts.smallMultiples = [];
+      }
+
       function lockVault() {
         try {
           localStorage.removeItem(STORAGE_KEY_PASS);
         } catch (_) {}
         state.data = null;
-        Object.keys(state.charts).forEach((k) => {
+        destroySmallMultiples();
+        ["trend", "bar", "county", "condition"].forEach((k) => {
           if (state.charts[k]) {
             state.charts[k].destroy();
             state.charts[k] = null;
@@ -1792,6 +2023,9 @@
         el("meta-sync-line").textContent = "Snapshot: " + meta.latest_date;
         el("meta-days-line").textContent = "Days tracked: " + meta.days_tracked;
         el("sync-pill-text").textContent = meta.latest_date + " | " + meta.days_tracked + (meta.days_tracked === 1 ? " day" : " days");
+        if (el("nav-cat-total")) {
+          el("nav-cat-total").textContent = String(meta.category_count || payload.categories.length);
+        }
 
         if (meta.days_tracked <= 1) {
           el("baseline-notice").classList.remove("hidden");
@@ -1803,6 +2037,7 @@
         }
 
         renderGroupChips();
+        renderGridGroupChips();
         renderCategorySidebar();
         renderKPIs();
         renderAllCharts();
@@ -1885,6 +2120,18 @@
           .join("");
       }
 
+      function renderGridGroupChips() {
+        const groups = ["All"].concat(state.data.meta.groups || []);
+        const wrap = el("grid-group-chips");
+        if (!wrap) return;
+        wrap.innerHTML = groups
+          .map((g) => {
+            const active = g === state.gridGroup ? " is-active" : "";
+            return '<button type="button" class="mini-btn' + active + '" data-gridgroup="' + escapeHtml(g) + '">' + escapeHtml(g) + "</button>";
+          })
+          .join("");
+      }
+
       function renderCategorySidebar() {
         const cats = state.data.latest.categories;
         const q = state.catSearch.trim().toLowerCase();
@@ -1938,6 +2185,9 @@
         renderCategoryBarChart();
         renderCountyChart();
         renderConditionChart();
+        if (state.view === "all-trends") {
+          renderAllCategoryTrends();
+        }
       }
 
       function renderTrendChart() {
@@ -1954,38 +2204,64 @@
         const series = state.data.series;
         const selected = state.data.categories.filter((c) => state.selectedSlugs.has(c.slug));
 
+        const totalBtn = el("toggle-total-btn");
+        if (totalBtn) {
+          const showTotalCtrl = state.chartMode === "lines" || state.chartMode === "price";
+          totalBtn.classList.toggle("hidden", !showTotalCtrl);
+          totalBtn.classList.toggle("is-active", state.showTotalLine);
+          totalBtn.setAttribute("aria-pressed", String(state.showTotalLine));
+        }
+
         let chartType = "line";
         let datasets = [];
         let stacked = false;
-        let yTitle = "Listings";
+        let yTitle = "Category listings";
+        let useRightTotalAxis = false;
 
         if (state.chartMode === "lines") {
+          useRightTotalAxis = state.showTotalLine && selected.length > 0;
+          const catWord = selected.length === 1 ? "category" : "categories";
           el("main-chart-title").textContent = "Daily listing count trend";
-          el("main-chart-caption").textContent =
-            "Total active listings (dashed) plus " + selected.length + " selected categories.";
+          if (selected.length === 0) {
+            yTitle = "Total listings";
+            el("main-chart-caption").textContent =
+              state.showTotalLine
+                ? "Site-wide active listings across all " + state.data.categories.length + " categories."
+                : "Select categories in the left sidebar or enable Total line.";
+          } else if (state.showTotalLine) {
+            el("main-chart-caption").textContent =
+              selected.length + " selected " + catWord + " (left axis) with total active dashed line (right axis).";
+          } else {
+            el("main-chart-caption").textContent =
+              "Daily active listings for " + selected.length + " selected " + catWord + " (independent of site total).";
+          }
 
-          datasets.push({
-            label: "Total active (all categories)",
-            data: series.total.slice(start),
-            borderColor: theme.text,
-            backgroundColor: theme.text,
-            borderWidth: 2.2,
-            borderDash: [6, 4],
-            pointRadius: labels.length <= 2 ? 5 : 2.5,
-            pointHoverRadius: 5,
-            tension: 0.2,
-            fill: false
-          });
+          if (state.showTotalLine) {
+            datasets.push({
+              label: "Total active (all)",
+              data: series.total.slice(start),
+              yAxisID: useRightTotalAxis ? "yTotal" : "y",
+              borderColor: theme.text,
+              backgroundColor: theme.text,
+              borderWidth: 2.2,
+              borderDash: [6, 4],
+              pointRadius: labels.length <= 2 ? 5 : 2.5,
+              pointHoverRadius: 5,
+              tension: 0.2,
+              fill: false
+            });
+          }
 
           selected.forEach((cat) => {
             const col = state.colorBySlug[cat.slug];
             datasets.push({
               label: cat.name,
               data: series.by_category[cat.slug].count.slice(start),
+              yAxisID: "y",
               borderColor: col,
               backgroundColor: col,
-              borderWidth: 2,
-              pointRadius: labels.length <= 2 ? 4 : 2,
+              borderWidth: selected.length > 10 ? 1.7 : 2,
+              pointRadius: labels.length <= 2 ? 4 : selected.length > 10 ? 1.5 : 2.2,
               pointHoverRadius: 5,
               tension: 0.2,
               fill: false
@@ -1993,6 +2269,7 @@
           });
         } else if (state.chartMode === "stacked") {
           stacked = true;
+          yTitle = "Listings";
           el("main-chart-title").textContent = "Category composition over time";
           el("main-chart-caption").textContent =
             "Stacked active listings for the " + selected.length + " selected categories.";
@@ -2045,19 +2322,22 @@
           yTitle = "Median price (RON)";
           el("main-chart-title").textContent = "Median listing price trend (RON)";
           el("main-chart-caption").textContent =
-            "Site-wide median price (dashed) alongside selected categories.";
+            (state.showTotalLine ? "Site-wide median price (dashed) alongside " : "Median price for ") +
+            selected.length + " selected categories.";
 
-          datasets.push({
-            label: "All listings median (RON)",
-            data: series.median_price.slice(start),
-            borderColor: theme.text,
-            backgroundColor: theme.text,
-            borderWidth: 2.2,
-            borderDash: [6, 4],
-            pointRadius: labels.length <= 2 ? 5 : 2.5,
-            tension: 0.2,
-            fill: false
-          });
+          if (state.showTotalLine) {
+            datasets.push({
+              label: "All listings median (RON)",
+              data: series.median_price.slice(start),
+              borderColor: theme.text,
+              backgroundColor: theme.text,
+              borderWidth: 2.2,
+              borderDash: [6, 4],
+              pointRadius: labels.length <= 2 ? 5 : 2.5,
+              tension: 0.2,
+              fill: false
+            });
+          }
 
           selected.forEach((cat) => {
             const col = state.colorBySlug[cat.slug];
@@ -2074,6 +2354,41 @@
           });
         }
 
+        const scales = {
+          x: {
+            grid: { color: theme.grid },
+            ticks: { color: theme.muted, font: { family: "IBM Plex Mono", size: 11 } }
+          },
+          y: {
+            stacked: stacked,
+            beginAtZero: state.chartMode !== "churn",
+            grid: { color: theme.grid },
+            title: {
+              display: true,
+              text: yTitle,
+              color: theme.muted,
+              font: { family: "IBM Plex Mono", size: 11 }
+            },
+            ticks: { color: theme.muted, font: { family: "IBM Plex Mono", size: 11 } }
+          }
+        };
+
+        if (useRightTotalAxis) {
+          scales.yTotal = {
+            position: "right",
+            beginAtZero: false,
+            grid: { drawOnChartArea: false },
+            title: {
+              display: true,
+              text: "Total active (dashed)",
+              color: theme.text,
+              font: { family: "IBM Plex Mono", size: 11 }
+            },
+            ticks: { color: theme.muted, font: { family: "IBM Plex Mono", size: 11 } }
+          };
+        }
+
+        const denseLegend = datasets.length > 10;
         state.charts.trend = new window.Chart(canvas.getContext("2d"), {
           type: chartType,
           data: { labels: labels, datasets: datasets },
@@ -2086,10 +2401,10 @@
                 position: "bottom",
                 labels: {
                   color: theme.muted,
-                  boxWidth: 10,
-                  boxHeight: 10,
-                  padding: 14,
-                  font: { family: "IBM Plex Sans", size: 12 }
+                  boxWidth: denseLegend ? 8 : 10,
+                  boxHeight: denseLegend ? 8 : 10,
+                  padding: denseLegend ? 8 : 14,
+                  font: { family: "IBM Plex Sans", size: denseLegend ? 11 : 12 }
                 }
               },
               tooltip: {
@@ -2100,28 +2415,217 @@
                 borderWidth: 1,
                 padding: 10,
                 titleFont: { family: "IBM Plex Mono", size: 12 },
-                bodyFont: { family: "IBM Plex Mono", size: 12 }
+                bodyFont: { family: "IBM Plex Mono", size: 11 }
               }
             },
-            scales: {
-              x: {
-                grid: { color: theme.grid },
-                ticks: { color: theme.muted, font: { family: "IBM Plex Mono", size: 11 } }
+            scales: scales
+          }
+        });
+      }
+
+      // ---------------- All 22 Category Small Multiples ----------------
+      function renderAllCategoryTrends() {
+        const container = el("all-trends-grid");
+        const empty = el("all-trends-empty");
+        if (!container || !state.data) return;
+
+        destroySmallMultiples();
+
+        const slice = getFilteredDateSlice();
+        const labels = slice.dates;
+        const start = slice.start;
+        const q = state.gridSearch.trim().toLowerCase();
+
+        const enriched = state.data.latest.categories
+          .filter((c) => {
+            const matchGroup = state.gridGroup === "All" || c.group === state.gridGroup;
+            const matchText = !q || c.name.toLowerCase().includes(q) || c.slug.includes(q) || c.group.toLowerCase().includes(q);
+            return matchGroup && matchText;
+          })
+          .map((c) => {
+            const counts = state.data.series.by_category[c.slug].count.slice(start);
+            const first = counts.length ? counts[0] : 0;
+            const last = counts.length ? counts[counts.length - 1] : 0;
+            const periodDelta = counts.length >= 2 ? last - first : null;
+            const periodPct = counts.length >= 2 && first > 0 ? ((last - first) / first) * 100 : null;
+            const minVal = counts.length ? Math.min.apply(null, counts) : 0;
+            const maxVal = counts.length ? Math.max.apply(null, counts) : 0;
+            return {
+              cat: c,
+              counts: counts,
+              periodDelta: periodDelta,
+              periodPct: periodPct,
+              minVal: minVal,
+              maxVal: maxVal
+            };
+          });
+
+        const totalCats = state.data.latest.categories.length;
+        el("all-trends-title").textContent = "All " + totalCats + " category daily trends";
+        const rangeText = labels.length >= 2
+          ? labels[0] + " to " + labels[labels.length - 1] + " (" + labels.length + " days)"
+          : (labels[0] || "--") + " (1 day)";
+        el("all-trends-caption").textContent =
+          "Showing " + enriched.length + " of " + totalCats + " categories | " + rangeText + " | Hover any card for daily counts.";
+
+        if (!enriched.length) {
+          container.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        enriched.sort((a, b) => {
+          if (state.gridSort === "name") return a.cat.name.localeCompare(b.cat.name);
+          if (state.gridSort === "delta") {
+            const ad = a.periodDelta == null ? -Infinity : a.periodDelta;
+            const bd = b.periodDelta == null ? -Infinity : b.periodDelta;
+            return bd - ad || b.cat.count - a.cat.count;
+          }
+          if (state.gridSort === "pct") {
+            const ap = a.periodPct == null ? -Infinity : a.periodPct;
+            const bp = b.periodPct == null ? -Infinity : b.periodPct;
+            return bp - ap || b.cat.count - a.cat.count;
+          }
+          return b.cat.count - a.cat.count || a.cat.name.localeCompare(b.cat.name);
+        });
+
+        const globalMax = Math.max.apply(null, enriched.map((e) => e.maxVal).concat([10]));
+        const theme = commonChartTheme();
+
+        container.innerHTML = enriched
+          .map((item, idx) => {
+            const c = item.cat;
+            const col = state.colorBySlug[c.slug] || "#37844f";
+            let deltaHtml = '<span class="delta-pill delta-flat">Baseline</span>';
+            if (item.periodDelta !== null) {
+              const cls = item.periodDelta > 0 ? "delta-up" : item.periodDelta < 0 ? "delta-down" : "delta-flat";
+              const pctStr = item.periodPct !== null ? " (" + (item.periodPct > 0 ? "+" : "") + item.periodPct.toFixed(1) + "%)" : "";
+              deltaHtml = '<span class="delta-pill ' + cls + '">' + fmtSigned(item.periodDelta) + pctStr + "</span>";
+            }
+            const d1Text = c.delta_1d == null ? "" : "1D " + fmtSigned(c.delta_1d);
+            return (
+              '<article class="trend-card">' +
+              '<div class="trend-card-head">' +
+              '<div class="trend-card-title-wrap">' +
+              '<span class="cat-swatch" style="background:' + col + ';"></span>' +
+              '<a class="trend-card-name" href="' + escapeHtml(c.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(c.name) + '">' +
+              escapeHtml(c.name) +
+              "</a></div>" +
+              '<span class="group-tag">' + escapeHtml(c.group.split(" ")[0]) + "</span>" +
+              "</div>" +
+              '<div class="trend-card-stats">' +
+              '<div class="trend-card-count-group">' +
+              '<span class="trend-card-count">' + fmtInt(c.count) + "</span>" +
+              deltaHtml +
+              "</div>" +
+              '<span class="trend-card-1d">' + escapeHtml(d1Text) + "</span>" +
+              "</div>" +
+              '<div class="trend-card-canvas">' +
+              '<canvas id="mini-trend-' + idx + '" aria-label="' + escapeHtml(c.name) + ' daily trend"></canvas>' +
+              "</div>" +
+              '<div class="trend-card-foot">' +
+              '<span class="trend-card-foot-meta">' + fmtInt(item.minVal) + ".." + fmtInt(item.maxVal) + " | Med " + fmtInt(c.median_price) + " RON</span>" +
+              '<button type="button" class="mini-btn" data-focus-slug="' + escapeHtml(c.slug) + '">Focus</button>' +
+              "</div>" +
+              "</article>"
+            );
+          })
+          .join("");
+
+        if (!window.Chart) return;
+
+        enriched.forEach((item, idx) => {
+          const canvas = el("mini-trend-" + idx);
+          if (!canvas) return;
+          const col = state.colorBySlug[item.cat.slug] || "#37844f";
+          const counts = item.counts;
+          let yMin = 0;
+          let yMax = Math.ceil(globalMax * 1.08);
+          if (state.gridScale === "auto") {
+            const span = item.maxVal - item.minVal;
+            const pad = span === 0 ? Math.max(2, Math.ceil(item.maxVal * 0.15)) : Math.max(1, Math.ceil(span * 0.2));
+            yMin = Math.max(0, item.minVal - pad);
+            yMax = item.maxVal + pad;
+          }
+
+          const chart = new window.Chart(canvas.getContext("2d"), {
+            type: "line",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: item.cat.name,
+                  data: counts,
+                  borderColor: col,
+                  backgroundColor: col + "26",
+                  borderWidth: 2,
+                  pointRadius: labels.length <= 14 ? 2.5 : 0,
+                  pointHoverRadius: 4.5,
+                  tension: 0.2,
+                  fill: true
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              interaction: { mode: "index", intersect: false },
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  backgroundColor: theme.tooltipBg,
+                  titleColor: theme.text,
+                  bodyColor: theme.text,
+                  borderColor: theme.border,
+                  borderWidth: 1,
+                  padding: 8,
+                  displayColors: false,
+                  titleFont: { family: "IBM Plex Mono", size: 11 },
+                  bodyFont: { family: "IBM Plex Mono", size: 11 },
+                  callbacks: {
+                    label: function (ctx) {
+                      const i = ctx.dataIndex;
+                      const v = ctx.parsed.y;
+                      if (i > 0) {
+                        const diff = v - counts[i - 1];
+                        return fmtInt(v) + " listings (" + fmtSigned(diff) + " vs prev)";
+                      }
+                      return fmtInt(v) + " listings";
+                    }
+                  }
+                }
               },
-              y: {
-                stacked: stacked,
-                beginAtZero: state.chartMode !== "churn",
-                grid: { color: theme.grid },
-                title: {
-                  display: true,
-                  text: yTitle,
-                  color: theme.muted,
-                  font: { family: "IBM Plex Mono", size: 11 }
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: {
+                    color: theme.muted,
+                    maxTicksLimit: 3,
+                    maxRotation: 0,
+                    font: { family: "IBM Plex Mono", size: 10 },
+                    callback: function (val) {
+                      const raw = labels[val] || "";
+                      return raw.length >= 10 ? raw.slice(5) : raw;
+                    }
+                  }
                 },
-                ticks: { color: theme.muted, font: { family: "IBM Plex Mono", size: 11 } }
+                y: {
+                  min: yMin,
+                  max: yMax,
+                  grid: { color: theme.grid },
+                  ticks: {
+                    color: theme.muted,
+                    maxTicksLimit: 4,
+                    precision: 0,
+                    font: { family: "IBM Plex Mono", size: 10 }
+                  }
+                }
               }
             }
-          }
+          });
+          state.charts.smallMultiples.push(chart);
         });
       }
 
@@ -2504,6 +3008,7 @@
         state.view = viewName;
         const titles = {
           overview: "Overview & Trends",
+          "all-trends": "All 22 Category Trends",
           categories: "Category Statistics",
           movers: "Market & Movers"
         };
@@ -2520,7 +3025,9 @@
         window.scrollTo({ top: 0, behavior: "instant" });
         closeMobileSidebar();
         animatePanelReveal("#view-" + viewName + " .panel, #view-" + viewName + " .kpi-card");
-        if (viewName === "movers") {
+        if (viewName === "all-trends") {
+          renderAllCategoryTrends();
+        } else if (viewName === "movers") {
           renderCountyChart();
           renderConditionChart();
         }
@@ -2569,7 +3076,58 @@
             state.range = btn.dataset.range;
             document.querySelectorAll("[data-range]").forEach((b) => b.classList.toggle("is-active", b === btn));
             renderTrendChart();
+            if (state.view === "all-trends") {
+              renderAllCategoryTrends();
+            }
           });
+        });
+
+        el("toggle-total-btn").addEventListener("click", () => {
+          state.showTotalLine = !state.showTotalLine;
+          renderTrendChart();
+        });
+
+        el("open-all-trends-btn").addEventListener("click", () => {
+          switchView("all-trends");
+        });
+
+        document.querySelectorAll("[data-gridsort]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.gridSort = btn.dataset.gridsort;
+            document.querySelectorAll("[data-gridsort]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderAllCategoryTrends();
+          });
+        });
+
+        document.querySelectorAll("[data-gridscale]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.gridScale = btn.dataset.gridscale;
+            document.querySelectorAll("[data-gridscale]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderAllCategoryTrends();
+          });
+        });
+
+        el("grid-group-chips").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-gridgroup]");
+          if (!btn) return;
+          state.gridGroup = btn.dataset.gridgroup;
+          renderGridGroupChips();
+          renderAllCategoryTrends();
+        });
+
+        el("grid-search").addEventListener("input", (e) => {
+          state.gridSearch = e.target.value;
+          renderAllCategoryTrends();
+        });
+
+        el("all-trends-grid").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-focus-slug]");
+          if (!btn) return;
+          state.selectedSlugs = new Set([btn.dataset.focusSlug]);
+          renderCategorySidebar();
+          renderTrendChart();
+          renderCategoryBarChart();
+          switchView("overview");
         });
 
         document.querySelectorAll("[data-mode]").forEach((btn) => {
